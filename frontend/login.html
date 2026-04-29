@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS Dashboard — Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+<div class="login-card">
+  <div class="login-logo">AWS Dashboard</div>
+  <div class="login-subtitle">Sign in to continue</div>
+
+  <div class="form-group">
+    <label class="form-label" for="user">Username</label>
+    <input class="form-input" id="user" type="text" placeholder="admin" autocomplete="username">
+  </div>
+  <div class="form-group">
+    <label class="form-label" for="pass">Password</label>
+    <input class="form-input" id="pass" type="password" placeholder="••••••••" autocomplete="current-password">
+  </div>
+
+  <button class="btn btn-primary btn-block" onclick="login()">Sign In</button>
+  <p class="error-msg" id="errorMsg">Invalid username or password</p>
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────────── -->
+<footer class="footer">
+  Made by &mdash; Darshit Kaushik (RA2311003010215) &amp; Siddhant Tomar (RA2311003010173)
+</footer>
+
+<script>
+function login() {
+  const user = document.getElementById("user").value;
+  const pass = document.getElementById("pass").value;
+  if (user === "admin" && pass === "admin") {
+    window.location.href = "/dashboard";
+  } else {
+    document.getElementById("errorMsg").classList.add("visible");
+  }
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") login();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS Cost Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span>AWS Dashboard</span>
+    <span class="instance-badge" id="navInstanceId">—</span>
+  </div>
+  <div class="navbar-right">
+    <span class="state-badge" id="navState">—</span>
+    <span id="clock" class="clock"></span>
+    <button class="btn btn-success" onclick="startEC2()" title="Start the instance">Start Instance</button>
+    <button class="btn btn-primary" onclick="pauseEC2()" title="Stop instance (keeps data, resume with Start)">Pause Instance</button>
+    <button class="btn btn-danger"  onclick="showTerminateModal()" title="Permanently destroy the instance">Terminate</button>
+  </div>
+</nav>
+
+<!-- ── ALERT BANNER ───────────────────────────────────── -->
+<div class="alert-banner" id="alertBanner">
+  <span id="alertText"></span>
+</div>
+
+<!-- ── INSTANCE INFO PANEL ───────────────────────────── -->
+<div class="instance-panel" id="instancePanel">
+  <div class="meta-item"><span class="meta-label">Name</span><span class="meta-value" id="inst-name">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">Type</span><span class="meta-value" id="inst-type">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">Region</span><span class="meta-value" id="inst-region">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">Zone</span><span class="meta-value" id="inst-az">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">Public IP</span><span class="meta-value" id="inst-public-ip">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">Private IP</span><span class="meta-value" id="inst-private-ip">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">AMI</span><span class="meta-value mono" id="inst-ami">—</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-item"><span class="meta-label">Launched</span><span class="meta-value" id="inst-launch">—</span></div>
+</div>
+
+<!-- ── TABS ──────────────────────────────────────────── -->
+<div class="tabs">
+  <button class="tab active" id="tabMetrics" onclick="switchTab('metrics')">Metrics</button>
+  <button class="tab"        id="tabCost"    onclick="switchTab('cost')">Cost</button>
+</div>
+
+<!-- ── MAIN CONTENT ──────────────────────────────────── -->
+<div class="content">
+
+  <!-- METRICS VIEW -->
+  <div id="viewMetrics">
+    <div class="metrics-grid">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">CPU Utilization</span>
+          <span class="card-value" id="val-cpu">—<span class="card-unit">%</span></span>
+        </div>
+        <div class="card-body"><canvas id="cpu"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Network In</span>
+          <span class="card-value" id="val-netin">—<span class="card-unit">B</span></span>
+        </div>
+        <div class="card-body"><canvas id="netin"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Network Out</span>
+          <span class="card-value" id="val-netout">—<span class="card-unit">B</span></span>
+        </div>
+        <div class="card-body"><canvas id="netout"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Packets In</span>
+          <span class="card-value" id="val-pin">—</span>
+        </div>
+        <div class="card-body"><canvas id="pin"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Packets Out</span>
+          <span class="card-value" id="val-pout">—</span>
+        </div>
+        <div class="card-body"><canvas id="pout"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">CPU Credit Usage</span>
+          <span class="card-value" id="val-credit">—</span>
+        </div>
+        <div class="card-body"><canvas id="credit"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">CPU Credit Balance</span>
+          <span class="card-value" id="val-balance">—</span>
+        </div>
+        <div class="card-body"><canvas id="balance"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Disk Read</span>
+          <span class="card-value" id="val-diskread">—<span class="card-unit">B</span></span>
+        </div>
+        <div class="card-body"><canvas id="diskread"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Disk Write</span>
+          <span class="card-value" id="val-diskwrite">—<span class="card-unit">B</span></span>
+        </div>
+        <div class="card-body"><canvas id="diskwrite"></canvas></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COST VIEW -->
+  <div id="viewCost" style="display:none;">
+    <div class="cost-grid">
+
+      <div class="stat-card">
+        <span class="stat-label">30-Day Total</span>
+        <span class="stat-value">$<span id="total">—</span></span>
+        <span class="stat-sub">Last 30 days &bull; USD</span>
+      </div>
+
+      <div class="cost-chart-card">
+        <div class="cost-chart-header">
+          <h3>Daily Spend</h3>
+        </div>
+        <p id="costError" style="display:none; color:var(--warning); font-size:12px; margin-bottom:12px;">
+          Could not fetch live cost data — showing $0. Check AWS Cost Explorer permissions.
+        </p>
+        <div class="cost-chart-wrapper">
+          <canvas id="costChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── TERMINATE MODAL ────────────────────────────────── -->
+<div class="modal-overlay" id="terminateModal">
+  <div class="modal">
+    <div class="modal-icon">!</div>
+    <h3 class="modal-title">Terminate Instance?</h3>
+    <p class="modal-body">
+      This will <strong>permanently destroy</strong> instance
+      <code id="modal-inst-id">—</code>
+      and all its local data. This action cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmTerminate()">Terminate Instance</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── FOOTER ─────────────────────────────────────────── -->
+<footer class="footer">
+  Made by &mdash; Darshit Kaushik (RA2311003010215) &amp; Siddhant Tomar (RA2311003010173)
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
