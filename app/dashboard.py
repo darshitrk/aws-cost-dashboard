@@ -5,8 +5,8 @@ import boto3
 app = Flask(__name__, static_folder="../frontend")
 
 # ── TO CHANGE INSTANCE: update INSTANCE_ID and REGION below ──────────────────
-INSTANCE_ID = "i-01d2d52d43b4e36a7"
-REGION      = "ap-south-1"
+INSTANCE_ID = "xxxxxx"
+REGION      = "xxxxxx"
 # ─────────────────────────────────────────────────────────────────────────────
 
 ec2 = boto3.client('ec2', region_name=REGION)
