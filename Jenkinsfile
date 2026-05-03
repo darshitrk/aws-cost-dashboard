@@ -50,7 +50,7 @@ pipeline {
     }
 
     post {
-        success { echo "Dashboard is live at http://<your-server-ip>:${PORT}" }
+        success { echo "Dashboard is live at http://<http://localhost:8080/dashboard>:${PORT}" }
         failure { echo "Build failed — check logs above" }
     }
 }
